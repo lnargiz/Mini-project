@@ -16,11 +16,6 @@ public static class InputValidator
             throw new InvalidInputException(Messages.NameEmpty);
         }
 
-        if (clean.Length < Limits.NameMinLength)
-        {
-            throw new InvalidInputException(string.Format(Messages.NameTooShort, Limits.NameMinLength));
-        }
-
         if (clean.Length > maxLength)
         {
             throw new InvalidInputException(string.Format(tooLongMessage, maxLength));
@@ -31,9 +26,9 @@ public static class InputValidator
             throw new InvalidInputException(Messages.NameInvalidChars);
         }
 
-        if (!clean.Any(char.IsLetter))
+        if (clean.Count(char.IsLetter) < Limits.NameMinLetters)
         {
-            throw new InvalidInputException(Messages.NameDigitsOnly);
+            throw new InvalidInputException(string.Format(Messages.NameTooFewLetters, Limits.NameMinLetters));
         }
 
         return clean;

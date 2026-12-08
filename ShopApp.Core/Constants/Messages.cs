@@ -4,7 +4,7 @@ public static class Messages
 {
     // Id və tapılmadı
     public const string IdNotNumber = "Id düzgün formatda deyil. Yalnız rəqəm daxil edin.";
-    public const string IdNotPositive = "Id 1-dən kiçik ola bilməz.";
+    public const string IdNotPositive = "Id müsbət tam ədəd olmalıdır (1, 2, 3...).";
     public const string NumberTooLarge = "Daxil etdiyiniz ədəd çox böyükdür.";
     public const string CategoryNotFound = "{0} nömrəli kateqoriya tapılmadı.";
     public const string ProductNotFound = "{0} nömrəli məhsul tapılmadı.";
@@ -19,12 +19,12 @@ public static class Messages
 
     // Ad
     public const string NameEmpty = "Ad boş ola bilməz.";
-    public const string NameTooShort = "Ad ən azı {0} simvol olmalıdır.";
+    public const string NameTooFewLetters = "Ad ən azı {0} hərf ehtiva etməlidir (yalnız rəqəm və ya simvoldan ibarət ola bilməz).";
     public const string CategoryNameTooLong = "Kateqoriya adı {0} simvoldan uzun ola bilməz.";
     public const string ProductNameTooLong = "Məhsul adı {0} simvoldan uzun ola bilməz.";
-    public const string NameDigitsOnly = "Ad yalnız rəqəmlərdən ibarət ola bilməz. Ən azı bir hərf olmalıdır.";
     public const string NameInvalidChars = "Ad yolverilməz simvollar ehtiva edir.";
     public const string CategoryNameExists = "\"{0}\" adlı kateqoriya artıq mövcuddur (Id: {1}).";
+    public const string ProductNameExists = "\"{0}\" adlı məhsul artıq mövcuddur (Id: {1}).";
 
     // Say
     public const string CountNotInteger = "Say yalnız tam ədəd ola bilər (məsələn: 25).";
@@ -34,7 +34,7 @@ public static class Messages
     // Qiymət
     public const string PriceInvalidFormat = "Qiymət düzgün formatda deyil. Nümunə: 1245.24 və ya 1245,24";
     public const string PriceSeparators = "Qiymətdə minlik ayırıcı və ya boşluq istifadə etməyin. Nümunə: 1245.24";
-    public const string PriceTooLow = "Qiymət {0}-dən az ola bilməz.";
+    public const string PriceTooLow = "Qiymət ən azı {0} olmalıdır (sıfır və ya mənfi ola bilməz).";
     public const string PriceTooHigh = "Qiymət {0}-dən çox ola bilməz.";
     public const string PriceTooManyDecimals = "Qiymətdə onluq hissədə ən çox 2 rəqəm ola bilər.";
 

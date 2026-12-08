@@ -18,9 +18,9 @@ public class ProductService : IProductService
 
     public Product Create(string name, int count, decimal price, int categoryId)
     {
-        var cleanName = InputValidator.ValidateName(name, Limits.ProductNameMaxLength, Messages.ProductNameTooLong);
-        InputValidator.ValidateCount(count);
-        InputValidator.ValidatePrice(price);
+        var cleanName = ValidateName(name);
+        ValidateCount(count);
+        ValidatePrice(price);
 
         var category = _db.Categories.FirstOrDefault(c => c.Id == categoryId)
             ?? throw new NotFoundException(string.Format(Messages.CategoryNotFound, categoryId));
@@ -47,17 +47,17 @@ public class ProductService : IProductService
         string? newName = null;
         if (!string.IsNullOrWhiteSpace(name))
         {
-            newName = InputValidator.ValidateName(name, Limits.ProductNameMaxLength, Messages.ProductNameTooLong);
+            newName = ValidateName(name, product.Id);
         }
 
         if (count.HasValue)
         {
-            InputValidator.ValidateCount(count.Value);
+            ValidateCount(count.Value);
         }
 
         if (price.HasValue)
         {
-            InputValidator.ValidatePrice(price.Value);
+            ValidatePrice(price.Value);
         }
 
         Category? newCategory = null;
@@ -145,9 +145,37 @@ public class ProductService : IProductService
         return new List<Product>(_db.Products);
     }
 
+    // Adı təmizləyir, qaydaları yoxlayır və unikallığa baxır (ignoreProductId: yenilənən məhsulun özü)
+    public string ValidateName(string name, int? ignoreProductId = null)
+    {
+        var cleanName = InputValidator.ValidateName(name, Limits.ProductNameMaxLength, Messages.ProductNameTooLong);
+        EnsureNameIsUnique(cleanName, ignoreProductId);
+        return cleanName;
+    }
+
+    public void ValidateCount(int count)
+    {
+        InputValidator.ValidateCount(count);
+    }
+
+    public void ValidatePrice(decimal price)
+    {
+        InputValidator.ValidatePrice(price);
+    }
+
     private Product FindOrThrow(int id)
     {
         return _db.Products.FirstOrDefault(p => p.Id == id)
             ?? throw new NotFoundException(string.Format(Messages.ProductNotFound, id));
+    }
+
+    private void EnsureNameIsUnique(string name, int? ignoreId)
+    {
+        var existing = _db.Products.FirstOrDefault(p => p.Id != ignoreId && p.Name.EqualsIgnoreCase(name));
+
+        if (existing != null)
+        {
+            throw new BusinessRuleException(string.Format(Messages.ProductNameExists, existing.Name, existing.Id));
+        }
     }
 }

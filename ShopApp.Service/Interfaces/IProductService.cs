@@ -12,4 +12,9 @@ public interface IProductService
     List<Product> FilterByCategoryName(string categoryName);
     List<Product> SortByPrice();
     List<Product> GetAll();
+
+    // Menyu sahələri bir-bir yoxlaya bilsin deyə
+    string ValidateName(string name, int? ignoreProductId = null);
+    void ValidateCount(int count);
+    void ValidatePrice(decimal price);
 }

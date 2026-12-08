@@ -2,7 +2,7 @@ namespace ShopApp.Core.Constants;
 
 public static class Limits
 {
-    public const int NameMinLength = 2;
+    public const int NameMinLetters = 2;
     public const int CategoryNameMaxLength = 50;
     public const int ProductNameMaxLength = 100;
 
