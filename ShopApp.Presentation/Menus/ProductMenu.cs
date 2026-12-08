@@ -25,36 +25,81 @@ public class ProductMenu
             return;
         }
 
-        var name = InputReader.ReadText(Texts.EnterProductName);
-        var count = InputReader.ReadCount(Texts.EnterCount);
-        var price = InputReader.ReadPrice(Texts.EnterPrice);
+        var name = InputReader.Ask(Texts.EnterProductName,
+            text => _productService.ValidateName(text));
+
+        var count = InputReader.Ask(Texts.EnterCount, text =>
+        {
+            var value = InputReader.ParseCount(text);
+            _productService.ValidateCount(value);
+            return value;
+        });
+
+        var price = InputReader.Ask(Texts.EnterPrice, text =>
+        {
+            var value = InputReader.ParsePrice(text);
+            _productService.ValidatePrice(value);
+            return value;
+        });
 
         categories.PrintList();
-        var categoryId = InputReader.ReadId(Texts.EnterProductCategoryId);
+        var category = InputReader.Ask(Texts.EnterProductCategoryId,
+            text => _categoryService.GetById(InputReader.ParseId(text)));
 
-        var product = _productService.Create(name, count, price, categoryId);
+        var product = _productService.Create(name, count, price, category.Id);
         string.Format(Messages.ProductCreated, product.Id).PrintSuccess();
     }
 
     public void Update()
     {
-        var id = InputReader.ReadId(Texts.EnterProductId);
-        var current = _productService.GetById(id);
+        var current = InputReader.Ask(Texts.EnterProductId,
+            text => _productService.GetById(InputReader.ParseId(text)));
 
         ("Cari məhsul: " + current.ToDisplayString()).PrintInfo();
         Texts.UpdateHint.PrintInfo();
 
-        var name = InputReader.ReadText(Texts.EnterNewProductName);
-        var count = InputReader.ReadOptionalCount(Texts.EnterNewCount);
-        var price = InputReader.ReadOptionalPrice(Texts.EnterNewPrice);
+        var name = InputReader.Ask(Texts.EnterNewProductName,
+            text => text.Length == 0 ? string.Empty : _productService.ValidateName(text, current.Id));
+
+        var count = InputReader.Ask(Texts.EnterNewCount, text =>
+        {
+            if (text.Length == 0)
+            {
+                return (int?)null;
+            }
+
+            var value = InputReader.ParseCount(text);
+            _productService.ValidateCount(value);
+            return (int?)value;
+        });
+
+        var price = InputReader.Ask(Texts.EnterNewPrice, text =>
+        {
+            if (text.Length == 0)
+            {
+                return (decimal?)null;
+            }
+
+            var value = InputReader.ParsePrice(text);
+            _productService.ValidatePrice(value);
+            return (decimal?)value;
+        });
 
         _categoryService.GetAll().PrintList();
-        var categoryId = InputReader.ReadOptionalId(Texts.EnterNewProductCategoryId);
+        var categoryId = InputReader.Ask(Texts.EnterNewProductCategoryId, text =>
+        {
+            if (text.Length == 0)
+            {
+                return (int?)null;
+            }
 
-        if (_productService.Update(id, name, count, price, categoryId))
+            return (int?)_categoryService.GetById(InputReader.ParseId(text)).Id;
+        });
+
+        if (_productService.Update(current.Id, name, count, price, categoryId))
         {
             Messages.ProductUpdated.PrintSuccess();
-            Console.WriteLine(_productService.GetById(id).ToDisplayString());
+            Console.WriteLine(_productService.GetById(current.Id).ToDisplayString());
         }
         else
         {
@@ -64,8 +109,8 @@ public class ProductMenu
 
     public void Delete()
     {
-        var id = InputReader.ReadId(Texts.EnterProductId);
-        var product = _productService.GetById(id);
+        var product = InputReader.Ask(Texts.EnterProductId,
+            text => _productService.GetById(InputReader.ParseId(text)));
 
         var confirmed = InputReader.Confirm(string.Format(Messages.DeleteConfirm, product.Name, product.Id));
         if (!confirmed)
@@ -74,24 +119,31 @@ public class ProductMenu
             return;
         }
 
-        _productService.Delete(id);
+        _productService.Delete(product.Id);
         Messages.ProductDeleted.PrintSuccess();
     }
 
     public void GetById()
     {
-        var id = InputReader.ReadId(Texts.EnterProductId);
-        Console.WriteLine(_productService.GetById(id).ToDisplayString());
+        var product = InputReader.Ask(Texts.EnterProductId,
+            text => _productService.GetById(InputReader.ParseId(text)));
+
+        Console.WriteLine(product.ToDisplayString());
     }
 
     public void Search()
     {
-        var text = InputReader.ReadText(Texts.EnterSearchText);
-        var products = _productService.SearchByName(text);
+        var searchText = string.Empty;
+
+        var products = InputReader.Ask(Texts.EnterSearchText, text =>
+        {
+            searchText = text;
+            return _productService.SearchByName(text);
+        });
 
         if (products.Count == 0)
         {
-            string.Format(Messages.SearchNoResults, text).PrintInfo();
+            string.Format(Messages.SearchNoResults, searchText).PrintInfo();
             return;
         }
 
@@ -100,8 +152,8 @@ public class ProductMenu
 
     public void FilterByCategoryName()
     {
-        var name = InputReader.ReadText(Texts.EnterFilterCategoryName);
-        var products = _productService.FilterByCategoryName(name);
+        var products = InputReader.Ask(Texts.EnterFilterCategoryName,
+            text => _productService.FilterByCategoryName(text));
 
         if (products.Count == 0)
         {

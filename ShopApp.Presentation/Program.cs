@@ -27,11 +27,18 @@ var productMenu = new ProductMenu(productService, categoryService);
 while (true)
 {
     var exit = false;
+    var skipPause = false;
 
     try
     {
         Texts.PrintMenu();
         var choice = InputReader.ReadMenuChoice();
+
+        // Giriş tələb edən əməliyyatlarda exit göstərişi çıxır
+        if (choice is 1 or 2 or 3 or 4 or 6 or 8 or 9 or 10 or 11 or 12 or 13)
+        {
+            Texts.ExitHint.PrintInfo();
+        }
 
         switch (choice)
         {
@@ -53,6 +60,11 @@ while (true)
             case 15: productMenu.GetAll(); break;
         }
     }
+    catch (ExitRequestedException)
+    {
+        // İstifadəçi exit yazdı: Enter gözləmədən menyuya qayıdırıq
+        skipPause = true;
+    }
     catch (AppException ex)
     {
         ex.Message.PrintError();
@@ -73,11 +85,14 @@ while (true)
         break;
     }
 
-    InputReader.WaitForEnter();
-
-    if (InputReader.IsClosed)
+    if (!skipPause)
     {
-        break;
+        InputReader.WaitForEnter();
+
+        if (InputReader.IsClosed)
+        {
+            break;
+        }
     }
 
     PrintExtensions.ClearScreen();

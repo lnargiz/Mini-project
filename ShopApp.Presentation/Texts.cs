@@ -6,6 +6,7 @@ public static class Texts
     public const string PressEnter = "\nDavam etmək üçün Enter basın...";
     public const string Goodbye = "Proqram bağlandı.";
     public const string UpdateHint = "Dəyişmək istəmədiyiniz sahəni boş buraxın.";
+    public const string ExitHint = "Əsas menyuya qayıtmaq üçün istənilən sualda exit yazın.";
 
     public const string EnterCategoryName = "Kateqoriya adı: ";
     public const string EnterCategoryId = "Kateqoriya Id: ";

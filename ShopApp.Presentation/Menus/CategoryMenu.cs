@@ -15,22 +15,22 @@ public class CategoryMenu
 
     public void Create()
     {
-        var name = InputReader.ReadText(Texts.EnterCategoryName);
-        var category = _service.Create(name);
+        var category = InputReader.Ask(Texts.EnterCategoryName, text => _service.Create(text));
         string.Format(Messages.CategoryCreated, category.Id).PrintSuccess();
     }
 
     public void Update()
     {
-        var id = InputReader.ReadId(Texts.EnterCategoryId);
-        var current = _service.GetById(id);
+        var current = InputReader.Ask(Texts.EnterCategoryId,
+            text => _service.GetById(InputReader.ParseId(text)));
 
         ("Cari kateqoriya: " + current.ToDisplayString()).PrintInfo();
         Texts.UpdateHint.PrintInfo();
 
-        var newName = InputReader.ReadText(Texts.EnterNewCategoryName);
+        var changed = InputReader.Ask(Texts.EnterNewCategoryName,
+            text => _service.Update(current.Id, text));
 
-        if (_service.Update(id, newName))
+        if (changed)
         {
             Messages.CategoryUpdated.PrintSuccess();
         }
@@ -42,8 +42,8 @@ public class CategoryMenu
 
     public void Delete()
     {
-        var id = InputReader.ReadId(Texts.EnterCategoryId);
-        var category = _service.GetDeletable(id);
+        var category = InputReader.Ask(Texts.EnterCategoryId,
+            text => _service.GetDeletable(InputReader.ParseId(text)));
 
         var confirmed = InputReader.Confirm(string.Format(Messages.DeleteConfirm, category.Name, category.Id));
         if (!confirmed)
@@ -52,14 +52,16 @@ public class CategoryMenu
             return;
         }
 
-        _service.Delete(id);
+        _service.Delete(category.Id);
         Messages.CategoryDeleted.PrintSuccess();
     }
 
     public void GetById()
     {
-        var id = InputReader.ReadId(Texts.EnterCategoryId);
-        Console.WriteLine(_service.GetById(id).ToDisplayString());
+        var category = InputReader.Ask(Texts.EnterCategoryId,
+            text => _service.GetById(InputReader.ParseId(text)));
+
+        Console.WriteLine(category.ToDisplayString());
     }
 
     public void SortByName()
@@ -77,12 +79,17 @@ public class CategoryMenu
 
     public void Search()
     {
-        var text = InputReader.ReadText(Texts.EnterSearchText);
-        var categories = _service.SearchByName(text);
+        var searchText = string.Empty;
+
+        var categories = InputReader.Ask(Texts.EnterSearchText, text =>
+        {
+            searchText = text;
+            return _service.SearchByName(text);
+        });
 
         if (categories.Count == 0)
         {
-            string.Format(Messages.SearchNoResults, text).PrintInfo();
+            string.Format(Messages.SearchNoResults, searchText).PrintInfo();
             return;
         }
 

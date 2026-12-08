@@ -2,11 +2,14 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using ShopApp.Core.Constants;
 using ShopApp.Core.Exceptions;
+using ShopApp.Presentation.Extensions;
 
 namespace ShopApp.Presentation;
 
 public static class InputReader
 {
+    public const string ExitCommand = "exit";
+
     private static readonly Regex IntegerPattern = new("^-?[0-9]+$");
     private static readonly Regex PricePattern = new("^-?[0-9]+(\\.[0-9]+)?$");
 
@@ -34,6 +37,30 @@ public static class InputReader
         }
 
         return line.Trim();
+    }
+
+    // Sualı verir. process xəta atarsa, xətanı göstərib sualı TƏKRAR verir.
+    // "exit" yazılarsa (və ya giriş bağlanarsa) əsas menyuya qayıtmaq üçün ExitRequestedException atır.
+    public static T Ask<T>(string prompt, Func<string, T> process)
+    {
+        while (true)
+        {
+            var text = ReadText(prompt);
+
+            if (IsClosed || text.Equals(ExitCommand, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ExitRequestedException();
+            }
+
+            try
+            {
+                return process(text);
+            }
+            catch (AppException ex)
+            {
+                ex.Message.PrintError();
+            }
+        }
     }
 
     public static void WaitForEnter()
@@ -69,39 +96,6 @@ public static class InputReader
         var text = ReadText(prompt);
         return text.Equals("b", StringComparison.OrdinalIgnoreCase)
             || text.Equals("bəli", StringComparison.OrdinalIgnoreCase);
-    }
-
-    public static int ReadId(string prompt)
-    {
-        return ParseId(ReadText(prompt));
-    }
-
-    public static int ReadCount(string prompt)
-    {
-        return ParseCount(ReadText(prompt));
-    }
-
-    public static decimal ReadPrice(string prompt)
-    {
-        return ParsePrice(ReadText(prompt));
-    }
-
-    public static int? ReadOptionalId(string prompt)
-    {
-        var text = ReadText(prompt);
-        return text.Length == 0 ? (int?)null : ParseId(text);
-    }
-
-    public static int? ReadOptionalCount(string prompt)
-    {
-        var text = ReadText(prompt);
-        return text.Length == 0 ? (int?)null : ParseCount(text);
-    }
-
-    public static decimal? ReadOptionalPrice(string prompt)
-    {
-        var text = ReadText(prompt);
-        return text.Length == 0 ? (decimal?)null : ParsePrice(text);
     }
 
     public static int ParseId(string text)
@@ -181,4 +175,9 @@ public static class InputReader
 
         return value;
     }
+}
+
+// İstifadəçi "exit" yazanda əsas menyuya qayıtmaq üçün istifadə olunur (xəta deyil)
+public class ExitRequestedException : Exception
+{
 }
