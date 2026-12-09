@@ -12,4 +12,12 @@ public static class Limits
     public const decimal PriceMin = 0.10m;
     public const decimal PriceMax = 999999.99m;
     public const int PriceMaxDecimalPlaces = 2;
+
+    // Bir sualda səhv giriş üçün cəhd sayı
+    public const int MaxAttempts = 3;
+
+    // Əsas menyuda ardıcıl neçə dəfə null gəlsə proqram bağlanır
+    public const int MaxMenuNullInputs = 3;
+
+    public const int MenuMaxChoice = 15;
 }

@@ -1,4 +1,5 @@
 using ShopApp.Core.Constants;
+using ShopApp.Core.Extensions;
 using ShopApp.Presentation.Extensions;
 using ShopApp.Service.Interfaces;
 
@@ -83,9 +84,9 @@ public class CategoryMenu
 
         var categories = InputReader.Ask(Texts.EnterSearchText, text =>
         {
-            searchText = text;
+            searchText = text.NormalizeName();
             return _service.SearchByName(text);
-        });
+        }, InputReader.WordExit);
 
         if (categories.Count == 0)
         {

@@ -34,13 +34,19 @@ public static class InputValidator
         return clean;
     }
 
-    public static string ValidateSearchText(string? text)
+    // Axtarış və filtr mətni: boş ola bilməz, ad limitini keçə bilməz
+    public static string ValidateSearchText(string? text, int maxLength, string tooLongMessage, string emptyMessage)
     {
         var clean = text.NormalizeName();
 
         if (clean.Length == 0)
         {
-            throw new InvalidInputException(Messages.EmptySearch);
+            throw new InvalidInputException(emptyMessage);
+        }
+
+        if (clean.Length > maxLength)
+        {
+            throw new InvalidInputException(string.Format(tooLongMessage, maxLength));
         }
 
         return clean;

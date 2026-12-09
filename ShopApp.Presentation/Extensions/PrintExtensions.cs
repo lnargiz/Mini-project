@@ -63,16 +63,37 @@ public static class PrintExtensions
         {
             Console.Clear();
         }
-        catch (IOException)
+        catch (Exception)
         {
             // Çıxış yönləndirilibsə, ekranı təmizləmək mümkün deyil, keçirik
         }
     }
 
+    // Rəng dəyişmək bəzi terminallarda mümkün olmaya bilər, bu halda rəngsiz yazırıq
     private static void Print(string message, ConsoleColor color)
     {
-        Console.ForegroundColor = color;
-        Console.WriteLine(message);
-        Console.ResetColor();
+        try
+        {
+            Console.ForegroundColor = color;
+        }
+        catch (Exception)
+        {
+        }
+
+        try
+        {
+            Console.WriteLine(message);
+        }
+        catch (Exception)
+        {
+        }
+
+        try
+        {
+            Console.ResetColor();
+        }
+        catch (Exception)
+        {
+        }
     }
 }

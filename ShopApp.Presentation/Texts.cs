@@ -6,23 +6,23 @@ public static class Texts
     public const string PressEnter = "\nDavam etmək üçün Enter basın...";
     public const string Goodbye = "Proqram bağlandı.";
     public const string UpdateHint = "Dəyişmək istəmədiyiniz sahəni boş buraxın.";
-    public const string ExitHint = "Əsas menyuya qayıtmaq üçün istənilən sualda exit yazın.";
+    public const string ExitHint = "Əsas menyuya qayıtmaq üçün 0 yazın (axtarış, filtr və say sahələrində isə exit yazın).";
 
     public const string EnterCategoryName = "Kateqoriya adı: ";
     public const string EnterCategoryId = "Kateqoriya Id: ";
     public const string EnterNewCategoryName = "Yeni ad (boş buraxsanız dəyişməz): ";
-    public const string EnterSearchText = "Axtarış mətni: ";
+    public const string EnterSearchText = "Axtarış mətni (menyuya qayıtmaq üçün exit): ";
 
     public const string EnterProductName = "Məhsul adı: ";
     public const string EnterProductId = "Məhsul Id: ";
-    public const string EnterCount = "Say: ";
+    public const string EnterCount = "Say (menyuya qayıtmaq üçün exit): ";
     public const string EnterPrice = "Qiymət (məsələn 1245.24): ";
     public const string EnterProductCategoryId = "Kateqoriya Id: ";
     public const string EnterNewProductName = "Yeni ad (boş buraxsanız dəyişməz): ";
-    public const string EnterNewCount = "Yeni say (boş buraxsanız dəyişməz): ";
+    public const string EnterNewCount = "Yeni say (boş buraxsanız dəyişməz, menyu üçün exit): ";
     public const string EnterNewPrice = "Yeni qiymət (boş buraxsanız dəyişməz): ";
     public const string EnterNewProductCategoryId = "Yeni kateqoriya Id (boş buraxsanız dəyişməz): ";
-    public const string EnterFilterCategoryName = "Kateqoriya adı (tam uyğunluq): ";
+    public const string EnterFilterCategoryName = "Kateqoriya adı (tam uyğunluq, menyu üçün exit): ";
 
     public static void PrintMenu()
     {

@@ -2,18 +2,25 @@ namespace ShopApp.Core.Constants;
 
 public static class Messages
 {
-    // Id və tapılmadı
+    // Id, rəqəm və tapılmadı
     public const string IdNotNumber = "Id düzgün formatda deyil. Yalnız rəqəm daxil edin.";
     public const string IdNotPositive = "Id müsbət tam ədəd olmalıdır (1, 2, 3...).";
     public const string NumberTooLarge = "Daxil etdiyiniz ədəd çox böyükdür.";
+    public const string NumberExtraZeros = "Rəqəmin əvvəlində artıq sıfır ola bilməz (məsələn: 007, 00, -0 qəbul edilmir).";
     public const string CategoryNotFound = "{0} nömrəli kateqoriya tapılmadı.";
     public const string ProductNotFound = "{0} nömrəli məhsul tapılmadı.";
     public const string IdLimitReached = "Id limiti dolub, yeni obyekt yaratmaq mümkün deyil.";
 
-    // Boş giriş və menyu
+    // Boş giriş, cəhdlər və menyu
     public const string EmptyInput = "Boş giriş qəbul edilmir. Zəhmət olmasa dəyər daxil edin.";
+    public const string InputNull = "Giriş boşdur. Zəhmət olmasa dəyər daxil edin.";
     public const string EmptySearch = "Axtarış mətni boş ola bilməz.";
+    public const string EmptyFilter = "Kateqoriya adı boş ola bilməz.";
+    public const string SearchTooLong = "Axtarış mətni {0} simvoldan uzun ola bilməz.";
+    public const string AttemptsLeft = "Qalan cəhd sayı: {0}";
+    public const string AttemptsExceeded = "{0} dəfə səhv giriş edildi. Əməliyyat ləğv olundu.";
     public const string InputClosed = "Giriş mənbəyi bağlanıb. Proqram dayandırılır.";
+    public const string CtrlCInfo = "Proqramdan çıxmaq üçün əsas menyuda 0 seçin.";
     public const string MenuNotNumber = "Seçim yalnız rəqəm ola bilər.";
     public const string InvalidMenuChoice = "Yanlış seçim. 0 ilə 15 arasında rəqəm daxil edin.";
 
@@ -40,7 +47,7 @@ public static class Messages
 
     // Silmə
     public const string CategoryHasProducts = "Diqqət! Bu kateqoriyada məhsullar var, silmək olmaz. Əvvəlcə məhsulları silin və ya başqa kateqoriyaya keçirin.";
-    public const string DeleteConfirm = "{0} (Id: {1}) silinəcək. Əminsiniz? (B - bəli, X - xeyr): ";
+    public const string DeleteConfirm = "{0} (Id: {1}) silinəcək. Əminsiniz? (bəli/b - sil, başqa cavab - ləğv): ";
     public const string DeleteCancelled = "Silmə əməliyyatı ləğv edildi.";
 
     // Yeniləmə və yaratma

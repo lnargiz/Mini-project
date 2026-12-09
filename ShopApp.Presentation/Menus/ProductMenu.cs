@@ -1,4 +1,5 @@
 using ShopApp.Core.Constants;
+using ShopApp.Core.Extensions;
 using ShopApp.Presentation.Extensions;
 using ShopApp.Service.Interfaces;
 
@@ -28,12 +29,13 @@ public class ProductMenu
         var name = InputReader.Ask(Texts.EnterProductName,
             text => _productService.ValidateName(text));
 
+        // Say 0 ola bildiyi üçün burada çıxış "exit" ilədir
         var count = InputReader.Ask(Texts.EnterCount, text =>
         {
             var value = InputReader.ParseCount(text);
             _productService.ValidateCount(value);
             return value;
-        });
+        }, InputReader.WordExit);
 
         var price = InputReader.Ask(Texts.EnterPrice, text =>
         {
@@ -50,6 +52,8 @@ public class ProductMenu
         string.Format(Messages.ProductCreated, product.Id).PrintSuccess();
     }
 
+    // Bütün sahələr toplanır, dəyişiklik yalnız sonda tətbiq olunur.
+    // Hər hansı sualda cəhdlər bitərsə və ya çıxış yazılarsa, məhsul dəyişmir.
     public void Update()
     {
         var current = InputReader.Ask(Texts.EnterProductId,
@@ -58,8 +62,8 @@ public class ProductMenu
         ("Cari məhsul: " + current.ToDisplayString()).PrintInfo();
         Texts.UpdateHint.PrintInfo();
 
-        var name = InputReader.Ask(Texts.EnterNewProductName,
-            text => text.Length == 0 ? string.Empty : _productService.ValidateName(text, current.Id));
+        var name = InputReader.Ask<string?>(Texts.EnterNewProductName,
+            text => text.Length == 0 ? null : _productService.ValidateName(text, current.Id));
 
         var count = InputReader.Ask(Texts.EnterNewCount, text =>
         {
@@ -71,7 +75,7 @@ public class ProductMenu
             var value = InputReader.ParseCount(text);
             _productService.ValidateCount(value);
             return (int?)value;
-        });
+        }, InputReader.WordExit);
 
         var price = InputReader.Ask(Texts.EnterNewPrice, text =>
         {
@@ -137,9 +141,9 @@ public class ProductMenu
 
         var products = InputReader.Ask(Texts.EnterSearchText, text =>
         {
-            searchText = text;
+            searchText = text.NormalizeName();
             return _productService.SearchByName(text);
-        });
+        }, InputReader.WordExit);
 
         if (products.Count == 0)
         {
@@ -153,7 +157,7 @@ public class ProductMenu
     public void FilterByCategoryName()
     {
         var products = InputReader.Ask(Texts.EnterFilterCategoryName,
-            text => _productService.FilterByCategoryName(text));
+            text => _productService.FilterByCategoryName(text), InputReader.WordExit);
 
         if (products.Count == 0)
         {

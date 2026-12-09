@@ -16,7 +16,7 @@ public class ProductService : IProductService
         _db = db ?? throw new ArgumentNullException(nameof(db));
     }
 
-    public Product Create(string name, int count, decimal price, int categoryId)
+    public Product Create(string? name, int count, decimal price, int categoryId)
     {
         var cleanName = ValidateName(name);
         ValidateCount(count);
@@ -25,17 +25,8 @@ public class ProductService : IProductService
         var category = _db.Categories.FirstOrDefault(c => c.Id == categoryId)
             ?? throw new NotFoundException(string.Format(Messages.CategoryNotFound, categoryId));
 
-        var product = new Product
-        {
-            Id = _db.NextProductId(),
-            Name = cleanName,
-            Count = count,
-            Price = price,
-            Category = category,
-            CreatedDate = DateTime.Now
-        };
-
-        _db.Products.Add(product);
+        var product = new Product(_db.NextProductId(), cleanName, count, price, category);
+        _db.AddProduct(product);
         return product;
     }
 
@@ -45,7 +36,7 @@ public class ProductService : IProductService
         var product = FindOrThrow(id);
 
         string? newName = null;
-        if (!string.IsNullOrWhiteSpace(name))
+        if (name.NormalizeName().Length > 0)
         {
             newName = ValidateName(name, product.Id);
         }
@@ -99,7 +90,7 @@ public class ProductService : IProductService
     public void Delete(int id)
     {
         var product = FindOrThrow(id);
-        _db.Products.Remove(product);
+        _db.RemoveProduct(product);
     }
 
     public Product GetById(int id)
@@ -107,20 +98,18 @@ public class ProductService : IProductService
         return FindOrThrow(id);
     }
 
-    public List<Product> SearchByName(string searchText)
+    public List<Product> SearchByName(string? searchText)
     {
-        var text = InputValidator.ValidateSearchText(searchText);
+        var text = InputValidator.ValidateSearchText(
+            searchText, Limits.ProductNameMaxLength, Messages.SearchTooLong, Messages.EmptySearch);
+
         return _db.Products.Where(p => p.Name.ContainsIgnoreCase(text)).ToList();
     }
 
-    public List<Product> FilterByCategoryName(string categoryName)
+    public List<Product> FilterByCategoryName(string? categoryName)
     {
-        var name = categoryName.NormalizeName();
-
-        if (name.Length == 0)
-        {
-            throw new InvalidInputException(Messages.EmptyInput);
-        }
+        var name = InputValidator.ValidateSearchText(
+            categoryName, Limits.CategoryNameMaxLength, Messages.CategoryNameTooLong, Messages.EmptyFilter);
 
         var matchingIds = _db.Categories
             .Where(c => c.Name.EqualsIgnoreCase(name))
@@ -135,18 +124,19 @@ public class ProductService : IProductService
         return _db.Products.Where(p => matchingIds.Contains(p.Category.Id)).ToList();
     }
 
+    // Orijinal siyahı dəyişmir; eyni qiymətlilər Id sırası ilə gəlir
     public List<Product> SortByPrice()
     {
-        return _db.Products.OrderBy(p => p.Price).ToList();
+        return _db.Products.OrderBy(p => p.Price).ThenBy(p => p.Id).ToList();
     }
 
     public List<Product> GetAll()
     {
-        return new List<Product>(_db.Products);
+        return _db.Products.ToList();
     }
 
     // Adı təmizləyir, qaydaları yoxlayır və unikallığa baxır (ignoreProductId: yenilənən məhsulun özü)
-    public string ValidateName(string name, int? ignoreProductId = null)
+    public string ValidateName(string? name, int? ignoreProductId = null)
     {
         var cleanName = InputValidator.ValidateName(name, Limits.ProductNameMaxLength, Messages.ProductNameTooLong);
         EnsureNameIsUnique(cleanName, ignoreProductId);

@@ -6,11 +6,37 @@ namespace ShopApp.Data;
 
 public class AppDbContext
 {
+    private readonly List<Category> _categories = new();
+    private readonly List<Product> _products = new();
+
     private int _lastCategoryId;
     private int _lastProductId;
 
-    public List<Category> Categories { get; } = new();
-    public List<Product> Products { get; } = new();
+    // Xaricə yalnız oxumaq üçün açılır; əlavə və silmə aşağıdakı metodlarla edilir
+    public IReadOnlyList<Category> Categories => _categories.AsReadOnly();
+    public IReadOnlyList<Product> Products => _products.AsReadOnly();
+
+    public void AddCategory(Category category)
+    {
+        ArgumentNullException.ThrowIfNull(category);
+        _categories.Add(category);
+    }
+
+    public void RemoveCategory(Category category)
+    {
+        _categories.Remove(category);
+    }
+
+    public void AddProduct(Product product)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+        _products.Add(product);
+    }
+
+    public void RemoveProduct(Product product)
+    {
+        _products.Remove(product);
+    }
 
     // Sayğac yalnız artır, silinən Id təkrar verilmir
     public int NextCategoryId()

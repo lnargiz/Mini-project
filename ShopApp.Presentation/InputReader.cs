@@ -2,75 +2,85 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using ShopApp.Core.Constants;
 using ShopApp.Core.Exceptions;
+using ShopApp.Core.Extensions;
 using ShopApp.Presentation.Extensions;
 
 namespace ShopApp.Presentation;
 
 public static class InputReader
 {
-    public const string ExitCommand = "exit";
+    // Əksər suallarda çıxış "0" ilə; axtarış, filtr və say sahələrində "exit" ilə
+    public const string ZeroExit = "0";
+    public const string WordExit = "exit";
 
     private static readonly Regex IntegerPattern = new("^-?[0-9]+$");
     private static readonly Regex PricePattern = new("^-?[0-9]+(\\.[0-9]+)?$");
 
-    // Giriş axını bağlanıbsa (Ctrl+D / Ctrl+Z) true olur
-    public static bool IsClosed { get; private set; }
-
-    public static string ReadText(string prompt)
+    // Sətri oxuyur. Giriş bağlanıbsa və ya oxumaq mümkün deyilsə null qaytarır (exception atmır)
+    public static string? ReadLine(string prompt)
     {
-        Console.Write(prompt);
-
-        string? line;
         try
         {
-            line = Console.ReadLine();
+            Console.Write(prompt);
+            return Console.ReadLine();
         }
-        catch (IOException)
+        catch (Exception)
         {
-            line = null;
+            return null;
         }
-
-        if (line == null)
-        {
-            IsClosed = true;
-            return string.Empty;
-        }
-
-        return line.Trim();
     }
 
-    // Sualı verir. process xəta atarsa, xətanı göstərib sualı TƏKRAR verir.
-    // "exit" yazılarsa (və ya giriş bağlanarsa) əsas menyuya qayıtmaq üçün ExitRequestedException atır.
-    public static T Ask<T>(string prompt, Func<string, T> process)
+    // Sualı verir. Səhv girişdə xətanı göstərib sualı təkrar verir (ən çox MaxAttempts dəfə).
+    // Cəhdlər bitərsə AttemptsExceededException atır (əməliyyat ləğv olunur).
+    // Çıxış əmri yazılarsa əsas menyuya qayıtmaq üçün ExitRequestedException atır.
+    public static T Ask<T>(string prompt, Func<string, T> process, string exitCommand = ZeroExit)
     {
-        while (true)
+        for (var attempt = 1; attempt <= Limits.MaxAttempts; attempt++)
         {
-            var text = ReadText(prompt);
+            var line = ReadLine(prompt);
 
-            if (IsClosed || text.Equals(ExitCommand, StringComparison.OrdinalIgnoreCase))
+            if (line == null)
             {
-                throw new ExitRequestedException();
+                Messages.InputNull.PrintError();
+            }
+            else
+            {
+                var text = line.Trim();
+
+                if (string.Equals(text, exitCommand, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new ExitRequestedException();
+                }
+
+                try
+                {
+                    return process(text);
+                }
+                catch (AppException ex)
+                {
+                    ex.Message.PrintError();
+                }
             }
 
-            try
+            var attemptsLeft = Limits.MaxAttempts - attempt;
+            if (attemptsLeft > 0)
             {
-                return process(text);
-            }
-            catch (AppException ex)
-            {
-                ex.Message.PrintError();
+                string.Format(Messages.AttemptsLeft, attemptsLeft).PrintInfo();
             }
         }
+
+        throw new AttemptsExceededException(string.Format(Messages.AttemptsExceeded, Limits.MaxAttempts));
     }
 
     public static void WaitForEnter()
     {
-        ReadText(Texts.PressEnter);
+        ReadLine(Texts.PressEnter);
     }
 
-    public static int ReadMenuChoice()
+    // Yalnız dümdüz 0–15 qəbul olunur; "-0", "00", "01" kimi yazılışlar rədd edilir
+    public static int ParseMenuChoice(string line)
     {
-        var text = ReadText(Texts.EnterChoice);
+        var text = line.Trim();
 
         if (text.Length == 0)
         {
@@ -82,8 +92,9 @@ public static class InputReader
             throw new InvalidInputException(Messages.MenuNotNumber);
         }
 
-        if (!int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var choice)
-            || choice < 0 || choice > 15)
+        if (HasExtraZeros(text)
+            || !int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var choice)
+            || choice < 0 || choice > Limits.MenuMaxChoice)
         {
             throw new InvalidInputException(Messages.InvalidMenuChoice);
         }
@@ -91,11 +102,20 @@ public static class InputReader
         return choice;
     }
 
+    // Təsdiq bir dəfə soruşulur: yalnız "bəli" və ya "b" silir, qalan hər cavab ləğv sayılır
     public static bool Confirm(string prompt)
     {
-        var text = ReadText(prompt);
-        return text.Equals("b", StringComparison.OrdinalIgnoreCase)
-            || text.Equals("bəli", StringComparison.OrdinalIgnoreCase);
+        var line = ReadLine(prompt);
+
+        if (line == null)
+        {
+            return false;
+        }
+
+        var text = line.Trim();
+
+        return text.ToAzLower() is "bəli" or "b"
+            || string.Equals(text, "bəli", StringComparison.OrdinalIgnoreCase);
     }
 
     public static int ParseId(string text)
@@ -116,7 +136,7 @@ public static class InputReader
         return ParseInt(text, Messages.CountNotInteger);
     }
 
-    // Vergül də, nöqtə də qəbul olunur; minlik ayırıcı və boşluq rədd edilir
+    // Vergül də, nöqtə də qəbul olunur; minlik ayırıcı, boşluq və artıq sıfır rədd edilir
     public static decimal ParsePrice(string text)
     {
         if (text.Length == 0)
@@ -142,6 +162,13 @@ public static class InputReader
         }
 
         var dotIndex = normalized.IndexOf('.');
+        var integerPart = dotIndex >= 0 ? normalized[..dotIndex] : normalized;
+
+        if (HasExtraZeros(integerPart))
+        {
+            throw new InvalidInputException(Messages.NumberExtraZeros);
+        }
+
         if (dotIndex >= 0 && normalized.Length - dotIndex - 1 > Limits.PriceMaxDecimalPlaces)
         {
             throw new InvalidInputException(Messages.PriceTooManyDecimals);
@@ -168,6 +195,11 @@ public static class InputReader
             throw new InvalidInputException(notIntegerMessage);
         }
 
+        if (HasExtraZeros(text))
+        {
+            throw new InvalidInputException(Messages.NumberExtraZeros);
+        }
+
         if (!int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
         {
             throw new InvalidInputException(Messages.NumberTooLarge);
@@ -175,9 +207,26 @@ public static class InputReader
 
         return value;
     }
+
+    // "007", "00", "-0", "-07" kimi yazılışları tapır
+    private static bool HasExtraZeros(string text)
+    {
+        var isNegative = text.StartsWith('-');
+        var digits = isNegative ? text[1..] : text;
+
+        return (digits.Length > 1 && digits[0] == '0') || (isNegative && digits == "0");
+    }
 }
 
-// İstifadəçi "exit" yazanda əsas menyuya qayıtmaq üçün istifadə olunur (xəta deyil)
+// İstifadəçi çıxış əmri yazanda əsas menyuya qayıtmaq üçün istifadə olunur (xəta deyil)
 public class ExitRequestedException : Exception
 {
+}
+
+// Bir sualda cəhdlər bitəndə əməliyyatı ləğv etmək üçün
+public class AttemptsExceededException : AppException
+{
+    public AttemptsExceededException(string message) : base(message)
+    {
+    }
 }
